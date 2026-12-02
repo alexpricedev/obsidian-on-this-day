@@ -5,9 +5,10 @@ vault that were written **on this day** in previous years — a "memories" feed 
 your journal.
 
 Each morning it scans your vault, finds every note dated to today's month and day
-in an earlier year, and sends a clean HTML digest. Note links open straight back
-into Obsidian via `obsidian://` deep links, and embedded photos/videos are shown
-as counts ("📷 2 photos · 🎥 1 video") so you know which notes are worth opening.
+in an earlier year, and sends a clean HTML digest with each note's full text and
+its photos inline (resized for email). Note links open straight back into
+Obsidian via `obsidian://` deep links. Videos can't play in email, so each one
+shows as a "🎥 Video — open in Obsidian to view" line where it sits in the note.
 
 Built with [Bun](https://bun.sh) and [TypeScript](https://www.typescriptlang.org/).
 Email delivery uses [Resend](https://resend.com).
@@ -195,7 +196,8 @@ Set the environment variables above in your Railway project. For the cloud, use
 src/
   index.ts    entry point: resolve today, match notes, send email
   vault.ts    load notes, parse frontmatter, resolve dates, count media
-  email.ts    render the HTML digest and send via Resend
+  media.ts    find embedded photos in the vault and resize them for email
+  email.ts    render the HTML digest (markdown + inline photos), send via Resend
   preview.ts  render the email to a local file without sending
 ```
 

@@ -8,9 +8,10 @@ RUN apt-get update \
 
 WORKDIR /app
 
-# No runtime dependencies today, but keep install in place for when there are.
-COPY package.json ./
-RUN bun install --production || true
+# marked (markdown) and sharp (photo resizing). Fail the build if install fails,
+# rather than shipping an image that can't render the digest.
+COPY package.json bun.lock ./
+RUN bun install --production --frozen-lockfile
 
 COPY . .
 

@@ -1,6 +1,7 @@
 import { $ } from "bun";
 import { readdir, readFile } from "node:fs/promises";
 import { basename, join, relative } from "node:path";
+import { IMAGE_EXT, VIDEO_EXT } from "./media";
 
 export interface DateParts {
   year: number;
@@ -24,15 +25,11 @@ export interface Note {
 
 const ISO_DATE = /(\d{4})-(\d{2})-(\d{2})/;
 
-const IMAGE_EXT = /\.(jpe?g|png|gif|webp|heic|heif|bmp|svg|avif)$/i;
-const VIDEO_EXT = /\.(mp4|mov|m4v|webm|avi|mkv)$/i;
-
 /**
  * Count embedded media in a note. The vault uses both standard markdown
  * embeds — `![](file.jpeg)` — and Obsidian wikilink embeds — `![[file.mp4]]`
- * (optionally `![[file.jpeg|size]]`). The actual files aren't shipped to the
- * email; these counts drive "2 photos · 1 video" placeholders so the reader
- * knows to open the note in Obsidian.
+ * (optionally `![[file.jpeg|size]]`). Photos are embedded in the email; these
+ * counts are kept for logging and for the video placeholder.
  */
 function countMedia(body: string): MediaCounts {
   const targets: string[] = [];

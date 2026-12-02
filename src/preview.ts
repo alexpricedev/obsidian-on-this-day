@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { renderEmail } from "./email";
 import { loadNotes, type DateParts, type Note } from "./vault";
 
@@ -55,16 +55,27 @@ async function main() {
     return;
   }
 
-  const html = renderEmail(matches, {
+  const { html, images } = await renderEmail(matches, {
     vaultName,
+    vaultDir,
     dayLabel,
     redirectBase: process.env.REDIRECT_BASE_URL,
   });
+  // Write the inline images beside the preview and point the cid: refs at them,
+  // so the HTML opens in a browser looking like the sent email.
+  await mkdir(".context/preview-images", { recursive: true });
+  let previewHtml = html;
+  for (const img of images) {
+    await writeFile(`.context/preview-images/${img.filename}`, img.content);
+    previewHtml = previewHtml.replaceAll(`cid:${img.contentId}"`, `preview-images/${img.filename}"`);
+  }
   const out = ".context/email-preview.html";
-  await writeFile(out, html, "utf8");
+  await writeFile(out, previewHtml, "utf8");
 
   console.log(`Subject: On this day · ${dayLabel} · ${matches.length} note${matches.length > 1 ? "s" : ""}`);
   console.log(`Matched years: ${matches.map((m) => m.date.year).join(", ")}`);
+  const imageBytes = images.reduce((n, i) => n + i.content.length, 0);
+  console.log(`HTML: ${(html.length / 1024).toFixed(1)} KB · ${images.length} image(s), ${(imageBytes / 1024 / 1024).toFixed(1)} MB`);
   console.log(`Wrote ${out}`);
 }
 

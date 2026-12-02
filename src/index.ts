@@ -58,8 +58,9 @@ async function runJournal(journal: JournalConfig, today: DateParts, delivery: De
     return;
   }
 
-  const html = renderEmail(matches, {
+  const { html, images } = await renderEmail(matches, {
     vaultName: journal.name,
+    vaultDir,
     dayLabel,
     redirectBase: journal.redirectBase,
   });
@@ -70,6 +71,7 @@ async function runJournal(journal: JournalConfig, today: DateParts, delivery: De
     to: journal.to,
     subject: `On this day · ${dayLabel} · ${matches.length} note${matches.length > 1 ? "s" : ""}`,
     html,
+    images,
   });
 
   console.log(`[${journal.name}] sent ${matches.length} note(s) for ${dayLabel} → ${journal.to}.`);
